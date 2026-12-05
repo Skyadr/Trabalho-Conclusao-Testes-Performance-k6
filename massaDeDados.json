@@ -1,0 +1,12 @@
+[
+  { "customer": { "name": "Ana Souza", "emailPrefix": "ana.souza" }, "catalogQuery": { "category": "Electronics", "search": "Notebook", "minPrice": 0, "maxPrice": 6000, "page": 1, "limit": 10 } },
+  { "customer": { "name": "Bruno Lima", "emailPrefix": "bruno.lima" }, "catalogQuery": { "category": "Computers", "search": "Smartphone", "minPrice": 0, "maxPrice": 6000, "page": 1, "limit": 10 } },
+  { "customer": { "name": "Carla Alves", "emailPrefix": "carla.alves" }, "catalogQuery": { "category": "Smartphones", "search": "Headphone", "minPrice": 0, "maxPrice": 6000, "page": 1, "limit": 10 } },
+  { "customer": { "name": "Diego Martins", "emailPrefix": "diego.martins" }, "catalogQuery": { "category": "Gaming", "search": "Gaming", "minPrice": 0, "maxPrice": 6000, "page": 1, "limit": 10 } },
+  { "customer": { "name": "Eva Santos", "emailPrefix": "eva.santos" }, "catalogQuery": { "category": "Books", "search": "Monitor", "minPrice": 0, "maxPrice": 6000, "page": 1, "limit": 10 } },
+  { "customer": { "name": "Felipe Costa", "emailPrefix": "felipe.costa" }, "catalogQuery": { "category": "Home", "search": "Livro", "minPrice": 0, "maxPrice": 6000, "page": 1, "limit": 10 } },
+  { "customer": { "name": "Giovana Rocha", "emailPrefix": "giovana.rocha" }, "catalogQuery": { "category": "Sports", "search": "Cadeira", "minPrice": 0, "maxPrice": 6000, "page": 1, "limit": 10 } },
+  { "customer": { "name": "Heitor Nunes", "emailPrefix": "heitor.nunes" }, "catalogQuery": { "category": "Audio", "search": "Camera", "minPrice": 0, "maxPrice": 6000, "page": 1, "limit": 10 } },
+  { "customer": { "name": "Isabela Dias", "emailPrefix": "isabela.dias" }, "catalogQuery": { "category": "Kitchen", "search": "Smart TV", "minPrice": 0, "maxPrice": 6000, "page": 1, "limit": 10 } },
+  { "customer": { "name": "Joao Pereira", "emailPrefix": "joao.pereira" }, "catalogQuery": { "category": "Fashion", "search": "Running", "minPrice": 0, "maxPrice": 6000, "page": 1, "limit": 10 } }
+]

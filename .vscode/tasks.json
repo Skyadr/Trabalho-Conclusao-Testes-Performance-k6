@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "k6: modelo fechado (50 VUs / 50 s)",
+      "type": "process",
+      "command": "k6",
+      "args": [
+        "run",
+        "${workspaceFolder}/k6/modelo-fechado.js"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "k6: modelo aberto (10 iterações/s / 50 s)",
+      "type": "process",
+      "command": "k6",
+      "args": [
+        "run",
+        "${workspaceFolder}/k6/modelo-aberto.js"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    }
+  ]
+}

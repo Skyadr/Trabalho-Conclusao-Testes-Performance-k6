@@ -1,0 +1,91 @@
+# Testes de performance — API E-commerce
+
+Dois cenários k6 para `http://localhost:3000`: modelo fechado com 50 VUs e modelo aberto com taxa de chegada configurável. O Swagger da API deve documentar os endpoints usados abaixo.
+
+## Estrutura do projeto
+
+```text
+k6/
+  modelo-fechado.js       # entrada do cenário de 50 VUs
+  modelo-aberto.js        # entrada do cenário por throughput
+  setup.js                # login administrativo feito uma vez antes da carga
+  common.js               # jornada, checks, massa, métricas e think time
+  requests/               # um módulo HTTP por chamada/endpoint
+    auth-login.js
+    auth-register.js
+    products-list.js
+    products-search.js
+    categories-list.js
+    auth-me.js
+    cart-get.js
+massaDeDados.json
+report.html
+resultados.json
+```
+
+Cada módulo em `k6/requests/` importa `http` de `k6/http`, define `baseUrl` a partir de `__ENV.BASE_URL || 'http://localhost:3000'`, contém uma função dedicada à chamada HTTP e a exporta como `default`. Os módulos de endpoints protegidos recebem o token JWT e enviam `Authorization: Bearer ...`. O registro recebe token opcional e segue o contrato da API (`name`, `email`, `password`).
+
+## Conceitos aplicados
+
+| Conceito | Onde está aplicado |
+| --- | --- |
+| Módulo por tipo de chamada | `k6/requests/`: cada arquivo representa uma operação HTTP independente e exporta sua função default. |
+| Reuso dos módulos | `k6/common.js` orquestra a jornada importando cada operação; `k6/setup.js` reutiliza o módulo de login. |
+| Variável `BASE_URL` | Lida por cada módulo de request via `__ENV.BASE_URL`; fallback para `http://localhost:3000`. |
+| Rampa e duração | `modelo-fechado.js` e `modelo-aberto.js`: stages 10 s de ramp-up, 30 s de patamar, 10 s de ramp-down (50 s no total). |
+| Modelo fechado | `modelo-fechado.js`: executor `ramping-vus`, subindo de 0 até 50 VUs. |
+| Modelo aberto | `modelo-aberto.js`: executor `ramping-arrival-rate`, taxa configurável por `TARGET_RATE` (padrão 10 iterações/s). |
+| Think time | `sleep(1)` ao final da jornada em `k6/common.js`. |
+| Checks 2xx | `check2xx()` em `k6/common.js` verifica status de 200 a 299 para cada chamada da carga; login também verifica token JWT. |
+| Thresholds | p95 por endpoint abaixo de 400 ms; falhas HTTP abaixo de 1%; checks e sucesso de negócio acima de 99%; iterações descartadas abaixo de 1 no modelo aberto. O limite de erros de 1% é diagnóstico, pois não foi definido SLO de erro. |
+| Dados dinâmicos | `common.js` usa modelo, ID temporal da execução e VU no nome/email, evitando colisões entre execuções e VUs. |
+| Reuso de resposta | `setup.js` autentica a conta administrativa, extrai o JWT e o compartilha; `common.js` reutiliza o token no perfil e nos pedidos. Após cadastrar cliente, extrai outro JWT e o usa no carrinho. |
+| Variáveis de ambiente | `BASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `NEW_USER_PASSWORD`, `DATA_FILE` e `TARGET_RATE`. |
+| Data Driven Test | `massaDeDados.json` é carregado uma vez via `SharedArray` em `common.js`; fornece dados de cadastro e parâmetros de catálogo. |
+| Função `setup()` | Implementada em `k6/setup.js`, chamada uma vez antes da carga pelos dois entrypoints. Faz login administrativo e devolve JWT e identificador da execução. |
+| Métricas customizadas | `ecommerce_request_success` (Rate), `ecommerce_journey_duration` (Trend), `ecommerce_users_registered` e `ecommerce_journeys` (Counter), em `common.js`. |
+
+## Endpoints cobertos
+
+- `POST /auth/register`
+- `POST /auth/login` (setup e login do cliente de teste)
+- `GET /products`
+- `GET /search/products`
+- `GET /categories`
+- `GET /auth/me` (protegido por JWT)
+- `GET /cart` (protegido por JWT)
+
+## Configuração e execução
+
+Na raiz do projeto, rode um cenário por vez. Não é preciso definir nenhuma variável de ambiente:
+
+```powershell
+k6 run .\k6\modelo-fechado.js
+k6 run .\k6\modelo-aberto.js
+```
+
+Os scripts usam valores padrão definidos no código:
+
+| Variável | Padrão |
+| --- | --- |
+| `BASE_URL` | `http://localhost:3000` |
+| `ADMIN_EMAIL` | `admin@ecommerce.local` |
+| `ADMIN_PASSWORD` | `123456` |
+| `NEW_USER_PASSWORD` | `LoadTest123!` |
+| `DATA_FILE` | `../massaDeDados.json` (relativo à pasta `k6/`, ou seja, o arquivo na raiz do projeto) |
+| `TARGET_RATE` | `10` (iterações por segundo do cenário aberto) |
+
+Para sobrescrever algum valor, use `--env` (por exemplo, `k6 run --env TARGET_RATE=20 .\k6\modelo-aberto.js`) ou defina a variável no PowerShell (`$env:BASE_URL = '...'`). Caminhos relativos em `DATA_FILE` são resolvidos a partir da pasta `k6/`.
+
+### Executar pelo VS Code
+
+1. Abra `E-commerce-k6.code-workspace` no VS Code (ou abra esta pasta como workspace).
+2. Inicie a API E-commerce em `http://localhost:3000`.
+3. Abra **Terminal → Run Task...** (`Ctrl+Shift+P` e procure **Tasks: Run Task**) e escolha um dos dois itens `k6: ...`.
+4. Os tasks usam o `k6` disponível no `PATH` e executam os scripts sem `--env`, com os valores padrão listados acima.
+
+O arquivo `massaDeDados.json` fica na raiz do workspace e é carregado em `SharedArray` por `k6/common.js`. O caminho padrão (`../massaDeDados.json`) é resolvido a partir da pasta `k6/`, então o arquivo é encontrado sem depender da pasta atual do terminal.
+
+## Resultados e diagnóstico SLO
+
+O [report.html](./report.html) e o [resultados.json](./resultados.json) registram a execução de 2026-12-05 com os 7 endpoints atuais. `GET /products` (p95 817,74 ms) e `GET /search/products` (p95 2,02 s) excederam o SLO de p95 ≤ 400 ms no modelo fechado (50 VUs). No modelo aberto (10 it/s), os dois ficaram dentro do SLO. O relatório traz, abaixo das métricas por endpoint, a distribuição de latência desses dois endpoints.
