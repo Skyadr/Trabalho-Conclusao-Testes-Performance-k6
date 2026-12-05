@@ -19,8 +19,6 @@ k6/
     auth-me.js
     cart-get.js
 massaDeDados.json
-report.html
-resultados.json
 ```
 
 Cada módulo em `k6/requests/` importa `http` de `k6/http`, define `baseUrl` a partir de `__ENV.BASE_URL || 'http://localhost:3000'`, contém uma função dedicada à chamada HTTP e a exporta como `default`. Os módulos de endpoints protegidos recebem o token JWT e enviam `Authorization: Bearer ...`. O registro recebe token opcional e segue o contrato da API (`name`, `email`, `password`).
@@ -88,4 +86,28 @@ O arquivo `massaDeDados.json` fica na raiz do workspace e é carregado em `Share
 
 ## Resultados e diagnóstico SLO
 
-O [report.html](./report.html) e o [resultados.json](./resultados.json) registram a execução de 2026-12-05 com os 7 endpoints atuais. `GET /products` (p95 817,74 ms) e `GET /search/products` (p95 2,02 s) excederam o SLO de p95 ≤ 400 ms no modelo fechado (50 VUs). No modelo aberto (10 it/s), os dois ficaram dentro do SLO. O relatório traz, abaixo das métricas por endpoint, a distribuição de latência desses dois endpoints.
+Os resultados não são versionados: cada execução gera dados novos, de acordo com o estado da API no momento do teste.
+
+Ao final de cada execução, o k6 mostra no terminal o resumo da carga. Os thresholds de SLO aparecem por endpoint, marcados com ✓ (aprovado) ou ✗ (excedido):
+
+- latência: `p(95)<400` por endpoint e `p(95)<1000` no total da fase de carga;
+- falhas HTTP: `rate<0.01` por endpoint;
+- checks de status 2xx: `rate>0.99`;
+- duração da jornada completa: `p(95)<2000`;
+- modelo aberto: nenhuma iteração descartada (`dropped_iterations`).
+
+Se algum threshold for excedido, o k6 termina com exit code `99`. Se todos forem aprovados, termina com `0`.
+
+Para guardar os resultados de uma execução em arquivo:
+
+```powershell
+# Resumo das métricas em JSON
+k6 run --summary-export resultados.json .\k6\modelo-fechado.js
+
+# Relatório HTML do dashboard web do k6
+$env:K6_WEB_DASHBOARD = 'true'
+$env:K6_WEB_DASHBOARD_EXPORT = 'report.html'
+k6 run .\k6\modelo-aberto.js
+```
+
+Os arquivos `report.html` e `resultados.json` estão no `.gitignore`, então os resultados locais não são enviados ao repositório.
