@@ -1,0 +1,7 @@
+=== SEM CARGA (baseline) 2026-12-07 19:13:46
+>>> GET /products?category=Electronics&search=Notebook&minPrice=0&maxPrice=6000&page=1&limit=10
+
+--- HTTP 200 | tempo total: 0.134855s | TTFB: 0.134752s | bytes: 1860
+>>> GET /search/products?q=Notebook&category=Electronics&minPrice=0&maxPrice=6000&page=1&limit=10
+
+--- HTTP 200 | tempo total: 0.058316s | TTFB: 0.058197s | bytes: 1860

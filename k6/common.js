@@ -18,6 +18,9 @@ export const ecommerceRequestSuccess = new Rate('ecommerce_request_success');
 export const ecommerceJourneyDuration = new Trend('ecommerce_journey_duration', true);
 export const ecommerceUsersRegistered = new Counter('ecommerce_users_registered');
 export const ecommerceJourneys = new Counter('ecommerce_journeys');
+// Erros da aplicação: HTTP 5xx ou nenhuma resposta (status 0: timeout/conexão recusada).
+// 4xx não entram aqui, pois indicam requisição inválida enviada pelo próprio teste.
+export const ecommerceAppErrors = new Rate('ecommerce_app_errors');
 
 const endpointNames = [
   'auth_register', 'customer_login', 'products_list',
@@ -25,7 +28,7 @@ const endpointNames = [
 ];
 export const endpointSloThresholds = endpointNames.reduce((thresholds, endpoint) => {
   thresholds[`http_req_duration{phase:load,endpoint:${endpoint}}`] = ['p(95)<400'];
-  thresholds[`http_req_failed{phase:load,endpoint:${endpoint}}`] = ['rate<0.01'];
+  thresholds[`ecommerce_app_errors{phase:load,endpoint:${endpoint}}`] = ['rate<0.01'];
   thresholds[`ecommerce_request_success{endpoint:${endpoint}}`] = ['rate>0.99'];
   return thresholds;
 }, {});
@@ -33,7 +36,20 @@ export const endpointSloThresholds = endpointNames.reduce((thresholds, endpoint)
 let customerToken = '';
 let customerRegistered = false;
 
+function isApplicationError(response) {
+  return response.status === 0 || response.status >= 500;
+}
+
+function recordAppError(response, endpoint, model) {
+  const appError = isApplicationError(response);
+  check(response, { [`${endpoint} sem erro da aplicação (5xx)`]: () => !appError }, {
+    phase: 'load', endpoint, model,
+  });
+  ecommerceAppErrors.add(appError, { phase: 'load', endpoint, model });
+}
+
 function check2xx(response, endpoint, model) {
+  recordAppError(response, endpoint, model);
   const ok = response.status >= 200 && response.status < 300;
   check(response, { [`${endpoint} returns 2xx`]: () => ok }, {
     phase: 'load', endpoint, model,
@@ -55,6 +71,7 @@ function registerOneCustomer(data, model) {
 
   const loginTags = { phase: 'load', endpoint: 'customer_login', model };
   const login = autenticarUsuario(email, NEW_USER_PASSWORD, loginTags);
+  recordAppError(login, 'customer_login', model);
   let loginBody = {};
   try { loginBody = login.json(); } catch (_) { /* invalid response is reported by check */ }
   const hasToken = login.status >= 200 && login.status < 300 && Boolean(loginBody.token);

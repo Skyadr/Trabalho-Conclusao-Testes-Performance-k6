@@ -25,7 +25,7 @@ export const options = {
   thresholds: {
     ...endpointSloThresholds,
     'http_req_duration{phase:load}': ['p(95)<1000'],
-    'http_req_failed{phase:load}': ['rate<0.01'],
+    'ecommerce_app_errors{phase:load}': ['rate<0.01'],
     'checks{phase:load}': ['rate>0.99'],
     ecommerce_request_success: ['rate>0.99'],
     ecommerce_journey_duration: ['p(95)<2000'],

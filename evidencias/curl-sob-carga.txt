@@ -1,0 +1,35 @@
+=== SOB CARGA (modelo fechado, patamar de 50 VUs) 2026-12-07 19:14:11
+>>> GET /products?category=Electronics&search=Notebook&minPrice=0&maxPrice=6000&page=1&limit=10
+--- HTTP 200 | tempo total: 0.809610s | TTFB: 0.808844s | bytes: 1860
+> GET /products?category=Electronics&search=Notebook&minPrice=0&maxPrice=6000&page=1&limit=10 HTTP/1.1
+> Host: localhost:3000
+> User-Agent: curl/8.15.0
+> Accept: */*
+> 
+< HTTP/1.1 200 OK
+< X-Powered-By: Express
+< Content-Type: application/json; charset=utf-8
+< Content-Length: 1860
+< ETag: W/"744-qFxqW5aFKKwKHCzuJf9KPFIumh8"
+< Date: Mon, 07 Dec 2026 22:14:12 GMT
+< Connection: keep-alive
+< Keep-Alive: timeout=5
+< 
+{"items":[{"id":1,"name":"Notebook Pro 15 1","description":"Produto de qualidade da categoria Electronics","categoryId":1,"price":49.9,"stock":20,"createdAt":"2026-12-07T21:46:46.364Z"},{"id":51,"name":"Notebook Pro 15 6","description":"Produto de qualidade da categoria Electronics","categoryId":1,"price":1921.4,"stock":70,"createdAt":"2026-12-07T20:56:46.366Z"},{"id":101,"name":"Notebook Pro 15 1
+>>> GET /search/products?q=Notebook&category=Electronics&minPrice=0&maxPrice=6000&page=1&limit=10
+--- HTTP 200 | tempo total: 2.028383s | TTFB: 2.027760s | bytes: 1860
+> GET /search/products?q=Notebook&category=Electronics&minPrice=0&maxPrice=6000&page=1&limit=10 HTTP/1.1
+> Host: localhost:3000
+> User-Agent: curl/8.15.0
+> Accept: */*
+> 
+< HTTP/1.1 200 OK
+< X-Powered-By: Express
+< Content-Type: application/json; charset=utf-8
+< Content-Length: 1860
+< ETag: W/"744-qFxqW5aFKKwKHCzuJf9KPFIumh8"
+< Date: Mon, 07 Dec 2026 22:14:14 GMT
+< Connection: keep-alive
+< Keep-Alive: timeout=5
+< 
+{"items":[{"id":1,"name":"Notebook Pro 15 1","description":"Produto de qualidade da categoria Electronics","categoryId":1,"price":49.9,"stock":20,"createdAt":"2026-12-07T21:46:46.364Z"},{"id":51,"name":"Notebook Pro 15 6","description":"Produto de qualidade da categoria Electronics","categoryId":1,"price":1921.4,"stock":70,"createdAt":"2026-12-07T20:56:46.366Z"},{"id":101,"name":"Notebook Pro 15 1

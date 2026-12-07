@@ -1,0 +1,166 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: k6/modelo-aberto.js
+ web dashboard: http://127.0.0.1:5665
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 50 max VUs, 51s max duration (incl. graceful stop):
+              * modelo_aberto: Up to 10.00 iterations/s for 50s over 3 stages (maxVUs: 20-50, gracefulStop: 1s)
+
+  █ THRESHOLDS 
+
+    checks{phase:load}
+    ✓ 'rate>0.99' rate=100.00%
+
+    dropped_iterations
+    ✓ 'count<1' count=0
+
+    ecommerce_app_errors{phase:load,endpoint:admin_profile}
+    ✓ 'rate<0.01' rate=0.00%
+
+    ecommerce_app_errors{phase:load,endpoint:auth_register}
+    ✓ 'rate<0.01' rate=0.00%
+
+    ecommerce_app_errors{phase:load,endpoint:cart_read}
+    ✓ 'rate<0.01' rate=0.00%
+
+    ecommerce_app_errors{phase:load,endpoint:categories_list}
+    ✓ 'rate<0.01' rate=0.00%
+
+    ecommerce_app_errors{phase:load,endpoint:customer_login}
+    ✓ 'rate<0.01' rate=0.00%
+
+    ecommerce_app_errors{phase:load,endpoint:products_list}
+    ✓ 'rate<0.01' rate=0.00%
+
+    ecommerce_app_errors{phase:load,endpoint:search_products}
+    ✓ 'rate<0.01' rate=0.00%
+
+    ecommerce_app_errors{phase:load}
+    ✓ 'rate<0.01' rate=0.00%
+
+    ecommerce_journey_duration
+    ✓ 'p(95)<2000' p(95)=285ms
+
+    ecommerce_request_success
+    ✓ 'rate>0.99' rate=100.00%
+
+      {endpoint:admin_profile}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {endpoint:auth_register}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {endpoint:cart_read}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {endpoint:categories_list}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {endpoint:customer_login}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {endpoint:products_list}
+      ✓ 'rate>0.99' rate=100.00%
+
+      {endpoint:search_products}
+      ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{phase:load,endpoint:admin_profile}
+    ✓ 'p(95)<400' p(95)=2.23ms
+
+    http_req_duration{phase:load,endpoint:auth_register}
+    ✓ 'p(95)<400' p(95)=86.4ms
+
+    http_req_duration{phase:load,endpoint:cart_read}
+    ✓ 'p(95)<400' p(95)=2.29ms
+
+    http_req_duration{phase:load,endpoint:categories_list}
+    ✓ 'p(95)<400' p(95)=1.54ms
+
+    http_req_duration{phase:load,endpoint:customer_login}
+    ✓ 'p(95)<400' p(95)=86.24ms
+
+    http_req_duration{phase:load,endpoint:products_list}
+    ✓ 'p(95)<400' p(95)=215.42ms
+
+    http_req_duration{phase:load,endpoint:search_products}
+    ✓ 'p(95)<400' p(95)=66.56ms
+
+    http_req_duration{phase:load}
+    ✓ 'p(95)<1000' p(95)=205.82ms
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 4080    79.959314/s
+    checks_succeeded...: 100.00% 4080 out of 4080
+    checks_failed......: 0.00%   0 out of 4080
+
+    ✓ auth_register sem erro da aplicação (5xx)
+    ✓ auth_register returns 2xx
+    ✓ customer_login sem erro da aplicação (5xx)
+    ✓ customer_login returns 2xx with token
+    ✓ products_list sem erro da aplicação (5xx)
+    ✓ products_list returns 2xx
+    ✓ search_products sem erro da aplicação (5xx)
+    ✓ search_products returns 2xx
+    ✓ categories_list sem erro da aplicação (5xx)
+    ✓ categories_list returns 2xx
+    ✓ admin_profile sem erro da aplicação (5xx)
+    ✓ admin_profile returns 2xx
+    ✓ cart_read sem erro da aplicação (5xx)
+    ✓ cart_read returns 2xx
+
+    CUSTOM
+    ecommerce_app_errors........................: 0.00%   0 out of 2040
+      { phase:load,endpoint:admin_profile }.....: 0.00%   0 out of 400
+      { phase:load,endpoint:auth_register }.....: 0.00%   0 out of 20
+      { phase:load,endpoint:cart_read }.........: 0.00%   0 out of 400
+      { phase:load,endpoint:categories_list }...: 0.00%   0 out of 400
+      { phase:load,endpoint:customer_login }....: 0.00%   0 out of 20
+      { phase:load,endpoint:products_list }.....: 0.00%   0 out of 400
+      { phase:load,endpoint:search_products }...: 0.00%   0 out of 400
+      { phase:load }............................: 0.00%   0 out of 2040
+    ecommerce_journey_duration..................: avg=271.32ms min=110ms   med=269ms    max=682ms    p(90)=282ms    p(95)=285ms   
+    ecommerce_journeys..........................: 400     7.839148/s
+    ecommerce_request_success...................: 100.00% 2040 out of 2040
+      { endpoint:admin_profile }................: 100.00% 400 out of 400
+      { endpoint:auth_register }................: 100.00% 20 out of 20
+      { endpoint:cart_read }....................: 100.00% 400 out of 400
+      { endpoint:categories_list }..............: 100.00% 400 out of 400
+      { endpoint:customer_login }...............: 100.00% 20 out of 20
+      { endpoint:products_list }................: 100.00% 400 out of 400
+      { endpoint:search_products }..............: 100.00% 400 out of 400
+    ecommerce_users_registered..................: 20      0.391957/s
+
+    HTTP
+    http_req_duration...........................: avg=52.97ms  min=0s      med=1.66ms   max=275.66ms p(90)=202.21ms p(95)=205.81ms
+      { expected_response:true }................: avg=52.97ms  min=0s      med=1.66ms   max=275.66ms p(90)=202.21ms p(95)=205.81ms
+      { phase:load,endpoint:admin_profile }.....: avg=2.22ms   min=504.8µs med=1.41ms   max=77.51ms  p(90)=1.96ms   p(95)=2.23ms  
+      { phase:load,endpoint:auth_register }.....: avg=73.91ms  min=55.41ms med=74.44ms  max=86.48ms  p(90)=81.57ms  p(95)=86.4ms  
+      { phase:load,endpoint:cart_read }.........: avg=1.86ms   min=504.6µs med=1.33ms   max=88.84ms  p(90)=1.85ms   p(95)=2.29ms  
+      { phase:load,endpoint:categories_list }...: avg=1.68ms   min=0s      med=1.04ms   max=79.33ms  p(90)=1.38ms   p(95)=1.54ms  
+      { phase:load,endpoint:customer_login }....: avg=74.54ms  min=56.92ms med=75.59ms  max=88.9ms   p(90)=85.56ms  p(95)=86.24ms 
+      { phase:load,endpoint:products_list }.....: avg=196.03ms min=51.59ms med=202.24ms max=275.66ms p(90)=212.55ms p(95)=215.42ms
+      { phase:load,endpoint:search_products }...: avg=61.04ms  min=51.35ms med=60.99ms  max=104.3ms  p(90)=65.21ms  p(95)=66.56ms 
+      { phase:load }............................: avg=52.99ms  min=0s      med=1.66ms   max=275.66ms p(90)=202.21ms p(95)=205.82ms
+    http_req_failed.............................: 0.00%   0 out of 2041
+    http_reqs...................................: 2041    39.999255/s
+
+    EXECUTION
+    dropped_iterations..........................: 0       0/s
+    iteration_duration..........................: avg=1.27s    min=1.11s   med=1.26s    max=1.68s    p(90)=1.28s    p(95)=1.28s   
+    iterations..................................: 399     7.819551/s
+    vus.........................................: 1       min=0            max=13
+    vus_max.....................................: 20      min=20           max=20
+
+    NETWORK
+    data_received...............................: 2.6 MB  50 kB/s
+    data_sent...................................: 362 kB  7.1 kB/s
+

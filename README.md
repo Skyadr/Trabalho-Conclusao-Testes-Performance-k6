@@ -35,13 +35,14 @@ Cada módulo em `k6/requests/` importa `http` de `k6/http`, define `baseUrl` a p
 | Modelo aberto | `modelo-aberto.js`: executor `ramping-arrival-rate`, taxa configurável por `TARGET_RATE` (padrão 10 iterações/s). |
 | Think time | `sleep(1)` ao final da jornada em `k6/common.js`. |
 | Checks 2xx | `check2xx()` em `k6/common.js` verifica status de 200 a 299 para cada chamada da carga; login também verifica token JWT. |
-| Thresholds | p95 por endpoint abaixo de 400 ms; falhas HTTP abaixo de 1%; checks e sucesso de negócio acima de 99%; iterações descartadas abaixo de 1 no modelo aberto. O limite de erros de 1% é diagnóstico, pois não foi definido SLO de erro. |
+| Thresholds | p95 por endpoint abaixo de 400 ms; erros da aplicação abaixo de 1% por endpoint e no total; checks e sucesso de negócio acima de 99%; iterações descartadas abaixo de 1 no modelo aberto. |
+| Erros da aplicação (< 1%) | `ecommerce_app_errors` em `k6/common.js`: conta só HTTP 5xx e requests sem resposta (status 0: timeout ou conexão recusada). Respostas 4xx ficam de fora porque indicam requisição inválida enviada pelo próprio teste. Esse critério substitui o `http_req_failed < 1%`, que contaria também os 4xx; o `http_req_failed` continua no resumo apenas como diagnóstico. |
 | Dados dinâmicos | `common.js` usa modelo, ID temporal da execução e VU no nome/email, evitando colisões entre execuções e VUs. |
 | Reuso de resposta | `setup.js` autentica a conta administrativa, extrai o JWT e o compartilha; `common.js` reutiliza o token no perfil e nos pedidos. Após cadastrar cliente, extrai outro JWT e o usa no carrinho. |
 | Variáveis de ambiente | `BASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `NEW_USER_PASSWORD`, `DATA_FILE` e `TARGET_RATE`. |
 | Data Driven Test | `massaDeDados.json` é carregado uma vez via `SharedArray` em `common.js`; fornece dados de cadastro e parâmetros de catálogo. |
 | Função `setup()` | Implementada em `k6/setup.js`, chamada uma vez antes da carga pelos dois entrypoints. Faz login administrativo e devolve JWT e identificador da execução. |
-| Métricas customizadas | `ecommerce_request_success` (Rate), `ecommerce_journey_duration` (Trend), `ecommerce_users_registered` e `ecommerce_journeys` (Counter), em `common.js`. |
+| Métricas customizadas | `ecommerce_request_success` e `ecommerce_app_errors` (Rate), `ecommerce_journey_duration` (Trend), `ecommerce_users_registered` e `ecommerce_journeys` (Counter), em `common.js`. |
 
 ## Endpoints cobertos
 
@@ -91,7 +92,7 @@ Os resultados não são versionados: cada execução gera dados novos, de acordo
 Ao final de cada execução, o k6 mostra no terminal o resumo da carga. Os thresholds de SLO aparecem por endpoint, marcados com ✓ (aprovado) ou ✗ (excedido):
 
 - latência: `p(95)<400` por endpoint e `p(95)<1000` no total da fase de carga;
-- falhas HTTP: `rate<0.01` por endpoint;
+- erros da aplicação (5xx ou sem resposta): `ecommerce_app_errors` com `rate<0.01` por endpoint e no total;
 - checks de status 2xx: `rate>0.99`;
 - duração da jornada completa: `p(95)<2000`;
 - modelo aberto: nenhuma iteração descartada (`dropped_iterations`).
@@ -111,3 +112,10 @@ k6 run .\k6\modelo-aberto.js
 ```
 
 Os arquivos `report.html` e `resultados.json` estão no `.gitignore`, então os resultados locais não são enviados ao repositório.
+
+## Evidências entregues
+
+A pasta [`evidencias/`](evidencias/) guarda uma execução de referência (07/12/2026) e **é versionada**:
+
+- **Web dashboard do k6 (HTML):** [`evidencias/dashboard-modelo-fechado.html`](evidencias/dashboard-modelo-fechado.html) e [`evidencias/dashboard-modelo-aberto.html`](evidencias/dashboard-modelo-aberto.html), gerados com `K6_WEB_DASHBOARD_EXPORT`.
+- **Documento de evidências:** [`evidencias/EVIDENCIAS.md`](evidencias/EVIDENCIAS.md). Também em PDF: [`evidencias/EVIDENCIAS.pdf`](evidencias/EVIDENCIAS.pdf). Mostra os endpoints acima do SLO (`GET /products` com p95 de 818 ms e `GET /search/products` com p95 de 2,02 s, contra o limite de 400 ms), confirma 0% de erros da aplicação e reúne o código das requests, a request reproduzida com curl sem carga e sob carga, os thresholds violados, o resumo JSON e prints dos dashboards.
